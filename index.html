@@ -617,6 +617,22 @@ body::before,#stage::before{content:none}
 .cpstop input[type=text]{padding:0 10px;font:16px monospace}
 .cpstop input[aria-invalid=true]{border-color:#ef8585}
 .cpstop button:disabled{opacity:.35}
+/* Keep movement on the interface, outside the sticker renderer. */
+@keyframes benchEnter{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@keyframes benchPageIn{from{opacity:.55;translate:14px 0}to{opacity:1;translate:0 0}}
+@keyframes benchPageOut{to{opacity:0;translate:12px 0}}
+@media(prefers-reduced-motion:no-preference){
+ .top{animation:benchEnter 180ms ease-out}
+ .phone-home h1,.start-card{animation:benchEnter 220ms ease-out}
+ .home-grid,.home-actions{animation:benchEnter 240ms 35ms ease-out backwards}
+ #toolSections button{transition:background-color 120ms,color 120ms}
+ @media(max-width:899px){
+  #sheet:not([hidden]){background:transparent}
+  #sheet:not([hidden]) #shc.sh{animation:benchPageIn 180ms cubic-bezier(.2,.8,.2,1)}
+  #sheet.out:not([hidden]) #shc.sh{animation:benchPageOut 120ms ease-in both}
+ }
+}
+#sheet.out{pointer-events:none}
 </style>
 
 <body>
@@ -1144,8 +1160,9 @@ async function checkPack(z,status,list){
 const pack=async s=>{const b=await pipe(s,new CompressionStream("gzip"));let t="";for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(t)};
 const unpack=async g=>new TextDecoder().decode(await pipe(b64u(g),new DecompressionStream("gzip")));
 async function itemSnap(it){if(it.g)return unpack(it.g);if(it.s)return it.s;if(it.tpl!==undefined){const j=await tgsJson(it.tpl);setC0(j);if(it.fxo)applyFxo(j,it.fxo);return JSON.stringify({doc:{frames:120,layers:[]},raw:j})}}
-let sheetTrigger=null;
+let sheetTrigger=null, sheetCloseTimer;
 function openSheet(k,o){
+  clearTimeout(sheetCloseTimer);
   if(!sheet)sheetTrigger=document.activeElement;
   templateSelection++;$("#homeStatus").textContent="";
   if(k==="templates")tplCat="all";
@@ -1155,6 +1172,7 @@ function openSheet(k,o){
   modal.classList.toggle("templates",k==="templates");
   if(["pick","setfx","tgsend","packcheck"].includes(k)){pick=o||{set:null};pickSel=new Set()}
   modal.classList.remove("out");
+  modal.inert=false;
   modal.hidden=false;
   document.querySelectorAll(".top,.app,#packBar").forEach(element=>element.inert=true);
   drawSheet();
@@ -1164,7 +1182,7 @@ function openSheet(k,o){
 }
 function closeSheet(){
   const modal=$("#sheet");
-  if(!sheet&&modal.hidden)return;
+  if(!sheet)return;
   sheet=null;templateSelection++;
   syncMobileNav();
   unwatchCatalogPreviews($("#shc"));
@@ -1173,9 +1191,10 @@ function closeSheet(){
   const previous=sheetTrigger;
   sheetTrigger=null;
   if(previous?.isConnected)previous.focus({preventScroll:true});
-  if(mobileLayout.matches){modal.hidden=true;return}
+  modal.inert=true;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){modal.hidden=true;return}
   modal.classList.add("out");
-  setTimeout(()=>{if(!sheet)modal.hidden=true;modal.classList.remove("out")},220);
+  sheetCloseTimer=setTimeout(()=>{modal.hidden=true;modal.classList.remove("out")},mobileLayout.matches?120:220);
 }
 function drawSheet0(){unwatchCatalogPreviews($("#shc"));sthumbs.forEach(a=>a.destroy());sthumbs=[];
  const S=$("#shc"),P=LS.get("tgs.p",[]),Z=LS.get("tgs.s",[]),hd=t=>`<div class="hd"><b style="flex:1;font-size:19px">${t}</b><button data-close aria-label="Закрыть">✕</button></div>`;
@@ -1621,7 +1640,13 @@ $(".home-grid").onclick=event=>{
 $("#toolSections").onclick=event=>{
  const button=event.target.closest("[data-tool-tab]");
  if(!button)return;
+ if(tab===button.dataset.toolTab)return;
  tab=button.dataset.toolTab;panel();syncMobileNav();
+ if(matchMedia("(prefers-reduced-motion: no-preference)").matches){
+  const panelElement=$("#panel");
+  panelElement.getAnimations().forEach(animation=>animation.cancel());
+  panelElement.animate([{opacity:.55,translate:"0 4px"},{opacity:1,translate:"0 0"}],{duration:150,easing:"ease-out"});
+ }
 };
 let tplCat="all";function tplFilter(){const q=(document.getElementById("tplSearch")||{value:""}).value.toLowerCase();document.querySelectorAll("#templateGrid [data-tgs]").forEach(b=>{const okc=tplCat==="all"||(b.dataset.cats||"").split(" ").indexOf(tplCat)>=0;b.style.display=(okc&&b.dataset.templateName.toLowerCase().includes(q.trim()))?"":"none"})}
 document.addEventListener("input",e=>{if(e.target.id==="tplSearch")tplFilter()});
