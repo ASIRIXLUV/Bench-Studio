@@ -634,6 +634,7 @@ body::before,#stage::before{content:none}
 }
 #sheet.out{pointer-events:none}
 </style>
+<link rel="stylesheet" href="./bench.css">
 
 <body>
 <div class="top">
@@ -655,14 +656,15 @@ body::before,#stage::before{content:none}
 <aside class="lp" id="lp"></aside>
 <section class="left">
 <section class="phone-home" aria-label="Начало работы">
-<h1>Эмодзи-студия</h1>
-<div class="home-heading"><h2>Шаблоны</h2><button id="homeCatalog">Весь каталог →</button></div>
+<div class="home-cover"><h1>Студия<br>эмодзи</h1>
+
 <div class="home-grid">
 <button data-feature="20" aria-label="Открыть шаблон 21"><img data-preview="20" alt=""></button>
 <button data-feature="320" aria-label="Открыть шаблон 321"><img data-preview="320" alt=""></button>
 <button data-feature="160" aria-label="Открыть шаблон 161"><img data-preview="160" alt=""></button>
 </div>
-<div class="home-actions"><button id="homeRedo" hidden>Вернуть правку <span aria-hidden="true">↷</span></button><button data-radd="t">Создать из текста <span aria-hidden="true">＋</span></button><label class="lbl">Импортировать файл <small>TGS / JSON</small><input type="file" id="phoneImport" accept=".tgs,.json,application/json"></label><button id="homeProjects">Мои проекты и паки <span aria-hidden="true">→</span></button></div><p id="homeStatus" role="status"></p>
+<button id="homeCatalog">Выбрать шаблон <span aria-hidden="true">→</span></button></div>
+<div class="home-actions"><button id="homeRedo" hidden>Вернуть правку <span aria-hidden="true">↷</span></button><button data-radd="t"><span class="action-icon" aria-hidden="true">Aa</span>Создать из текста</button><label class="lbl"><span class="action-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V3m-5 5 5-5 5 5M4 16v4h16v-4"/></svg></span>Импорт TGS / JSON<input type="file" id="phoneImport" accept=".tgs,.json,application/json"></label></div><p id="homeStatus" role="status"></p>
 </section>
 <div id="stage" class="is-empty"><div id="lot"></div>
   <div id="stageStart">
@@ -694,6 +696,7 @@ body::before,#stage::before{content:none}
 </section>
 </aside>
 </div>
+<nav id="studioDock" aria-label="Основная навигация"><button type="button" data-destination="studio"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m9 15 1-4 5-5 3 3-5 5z"/></svg>Студия</button><button type="button" data-destination="templates"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Шаблоны</button><button type="button" data-destination="file"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Проекты</button></nav>
 <div id="sheet" hidden><div class="back" data-close></div><div class="sh" id="shc" role="dialog" aria-modal="true" aria-label="Bench" tabindex="-1"></div></div>
 
 <script>
@@ -1609,6 +1612,12 @@ const mobileLayout=matchMedia("(max-width:899px)");
 let telegramBack=null;
 
 function syncMobileNav(){
+  const primaryPage=sheet==="templates"||sheet==="file";
+  $("#shc").setAttribute("aria-modal",String(!(mobileLayout.matches&&primaryPage)));
+  for(const button of $("#studioDock").children){
+    if(button.dataset.destination===(sheet||"studio"))button.setAttribute("aria-current","page");
+    else button.removeAttribute("aria-current");
+  }
 
   $("#homeRedo").hidden=!redo.length;
   $("#un").disabled=!undo.length;
@@ -1626,13 +1635,20 @@ function layoutPhone(){
  const container=mobileLayout.matches?$(".phone-history"):$(".top");
  const before=mobileLayout.matches?null:$("#reset");
  for(const id of ["#un","#re"])container.insertBefore($(id),before);
- if(mobileLayout.matches)watchCatalogPreviews($(".phone-home"));
+ watchCatalogPreviews($(".phone-home"));
 }
 layoutPhone();
-mobileLayout.addEventListener("change",()=>{layoutPhone();panel()});
+mobileLayout.addEventListener("change",()=>{layoutPhone();panel();syncMobileNav()});
+$("#studioDock").onclick=event=>{
+ const button=event.target.closest("[data-destination]");
+ if(!button)return;
+ const dest=button.dataset.destination;
+ if(dest==="studio"){if(sheet)closeSheet();window.scrollTo(0,0)}
+ else if(dest!==sheet)openSheet(dest);
+};
 $("#homeRedo").onclick=()=>$("#re").click();
 $("#homeCatalog").onclick=()=>openSheet("templates");
-$("#homeProjects").onclick=()=>openSheet("file");
+
 $(".home-grid").onclick=event=>{
  const button=event.target.closest("[data-feature]");
  if(button)useTgs(+button.dataset.feature,button);

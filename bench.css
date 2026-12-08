@@ -1,0 +1,62 @@
+/* Shared studio shell */
+:root{--ink:#fafafa;--mut:#aaa;--pan:#111;--in:#191919;--line:#333}
+body{min-height:100dvh;background:#0b0b0b;font-family:Roboto,system-ui,sans-serif}
+.top{border-bottom:1px solid #333}
+.top .brand{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-.07em}
+#animationMeta,#fl,.hexlabel{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#studioDock{display:none}
+.phone-home{color:#121212}
+.home-cover{background:#151515;color:white;padding:clamp(20px,4vw,36px);border-radius:24px}
+.phone-home .home-cover h1{font:750 clamp(38px,7vw,74px)/.95 Inter,system-ui,sans-serif;letter-spacing:-.065em;margin:0 0 24px}
+.phone-home .home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.phone-home .home-grid button{display:block;min-width:0;padding:0;aspect-ratio:1;border:1px solid #aaa;border-radius:16px;background:#e8e8e8;overflow:hidden}
+.phone-home .home-grid img{display:block;width:100%;height:100%;object-fit:contain;padding:7%}
+.phone-home #homeCatalog{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:16px;padding:0 18px;min-height:48px;color:#141414;background:white;border:0;border-radius:14px;font-size:16px;font-weight:650}
+.home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0;border:0}
+.phone-home .home-actions :is(button,label){white-space:normal;display:flex;align-items:start;justify-content:space-between;flex-direction:column;gap:12px;min-height:86px;padding:15px;background:#fff;color:#161616;border:1px solid #ccc;border-radius:16px;text-align:left;font-size:15px}
+.phone-home .home-actions [hidden]{display:none}
+.home-actions .action-icon{font:600 19px/1 system-ui}
+body:has(#stage.is-empty){background:#ededed}
+body:has(#stage.is-empty) .top{border-color:#ccc}
+body:has(#stage.is-empty) .brand{color:#111}
+body:has(#stage.is-empty) .topmeta{color:#555;border-color:#ccc}
+#sheet .tplsearch,#sheet #tplSearch{border-color:#555}
+#sheet .tplcats button.on{background:#fff;color:#111}
+.rsection>summary{min-height:44px}
+.bgs button.on{outline-color:#fff;box-shadow:0 0 0 2px #111,0 0 0 4px #aaa}
+@media(min-width:900px){
+ .top,.app{max-width:1600px;margin-inline:auto}
+ .app:has(.is-empty){display:block}
+ .app:has(.is-empty)>:is(.lp,.right),.left:has(.is-empty)>:is(#stage,.tl,#animationMeta,.keys){display:none}
+ .left:has(.is-empty){background:transparent}
+ .left:has(.is-empty) .phone-home{display:block;width:min(760px,92vw);margin:30px auto}
+ .phone-home .home-grid button{max-height:160px;aspect-ratio:auto;height:16vh}
+ .phone-home #homeCatalog{width:auto;gap:40px}
+}
+@media(max-width:899px){
+ html{background:#0b0b0b}
+ body{padding:0 max(16px,env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+ .top{padding:10px 0;min-height:58px}
+ .top .brand{font-size:30px}
+ .top :is(#filemenu,#templateBtn){display:none!important}
+ .top #exportBtn:not(:disabled){background:white;color:black;border-radius:999px;padding:0 18px;min-height:44px}
+ .left:has(.is-empty) .phone-home{padding:18px 0 0}
+ .phone-home .home-actions{gap:9px;margin:12px 0;border:0}
+ .home-actions .lbl input{display:none}
+ #studioDock{position:fixed;z-index:24;inset:auto 0 0;display:flex;justify-content:center;gap:5px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#0c0c0c;border-top:1px solid #373737}
+ #studioDock button{width:min(32%,150px);border:0;border-radius:14px;background:transparent;color:#aaa;display:grid;justify-items:center;align-content:center;gap:3px;min-height:48px;padding:4px;font-size:12px;font-weight:600;line-height:1.15}
+ #studioDock button[aria-current=page]{background:#fafafa;color:#111}
+ #studioDock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+ body:has(#sheet:not([hidden]):not([data-k=templates]):not([data-k=file])) #studioDock{display:none}
+ #sheet:is([data-k=templates],[data-k=file]):not([hidden]) #shc{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+ #stage{width:min(100%,42dvh);margin:12px auto;border-radius:22px}
+ .tools-header{background:#0b0b0b;border:0;padding:7px 0}
+ #toolSections{padding:4px;background:#222;border-radius:16px}
+ #toolSections button{border:0;border-radius:12px;color:#ccc;font-weight:550}
+ #toolSections button[aria-pressed=true]{background:#fff;color:#111}
+ #panel .rsection{margin-bottom:8px;border:1px solid #323232;border-radius:16px;background:#151515}
+ #panel .rsection>summary{padding:12px 14px}
+ #panel .rsectionbody{background:#111;border:0;border-radius:0}
+ #sheet:not([hidden]) #shc.sh,#sheet .sh>.hd:first-child,.tplhead{background:#101010}
+}
