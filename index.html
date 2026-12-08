@@ -656,7 +656,7 @@ body::before,#stage::before{content:none}
 <aside class="lp" id="lp"></aside>
 <section class="left">
 <section class="phone-home" aria-label="Начало работы">
-<div class="home-cover"><h1>Студия<br>эмодзи</h1>
+<div class="home-cover"><h1>Студия эмодзи</h1>
 
 <div class="home-grid">
 <button data-feature="20" aria-label="Открыть шаблон 21"><img data-preview="20" alt=""></button>
@@ -1164,7 +1164,11 @@ const pack=async s=>{const b=await pipe(s,new CompressionStream("gzip"));let t="
 const unpack=async g=>new TextDecoder().decode(await pipe(b64u(g),new DecompressionStream("gzip")));
 async function itemSnap(it){if(it.g)return unpack(it.g);if(it.s)return it.s;if(it.tpl!==undefined){const j=await tgsJson(it.tpl);setC0(j);if(it.fxo)applyFxo(j,it.fxo);return JSON.stringify({doc:{frames:120,layers:[]},raw:j})}}
 let sheetTrigger=null, sheetCloseTimer;
-function openSheet(k,o){
+function isStudioPage(key){return key==="templates"||key==="file"}
+function openSheet(k,o,fromHistory=false){
+  if(mobileLayout.matches && isStudioPage(k) && !fromHistory && history.state?.benchPage!==k){
+    history.pushState({...history.state,benchPage:k},"");
+  }
   clearTimeout(sheetCloseTimer);
   if(!sheet)sheetTrigger=document.activeElement;
   templateSelection++;$("#homeStatus").textContent="";
@@ -1183,9 +1187,18 @@ function openSheet(k,o){
   syncMobileNav();
   $("#shc").focus({preventScroll:true});
 }
+function backFromSheet(){
+  if(mobileLayout.matches && isStudioPage(sheet) && history.state?.benchPage===sheet)history.back();
+  else closeSheet();
+}
 function closeSheet(){
   const modal=$("#sheet");
   if(!sheet)return;
+  if(history.state?.benchPage){
+    const state={...history.state};
+    delete state.benchPage;
+    history.replaceState(state,"");
+  }
   sheet=null;templateSelection++;
   syncMobileNav();
   unwatchCatalogPreviews($("#shc"));
@@ -1256,7 +1269,7 @@ function drawSheet0(){unwatchCatalogPreviews($("#shc"));sthumbs.forEach(a=>a.des
 function drawSheet(){drawSheet0();watchCatalogPreviews($("#shc"));sheetPost()}
 document.addEventListener("click",async e=>{const t=e.target.closest("button,[data-close]");if(!t)return;const d=t.dataset;
  try{
- if("close" in d){closeSheet();return}
+ if("close" in d){backFromSheet();return}
  if("retrycatalog" in d){drawSheet();return}
  if("tgpreview" in d){openSheet("tgp");return}
  if(d.packcheck){openSheet("packcheck",{set:d.packcheck});return}
@@ -1646,6 +1659,14 @@ $("#studioDock").onclick=event=>{
  if(dest==="studio"){if(sheet)closeSheet();window.scrollTo(0,0)}
  else if(dest!==sheet)openSheet(dest);
 };
+window.addEventListener("popstate",event=>{
+  const page=event.state?.benchPage;
+  if(isStudioPage(page))openSheet(page,null,true);
+  else if(sheet)closeSheet();
+});
+window.addEventListener("DOMContentLoaded",()=>{
+  if(mobileLayout.matches && isStudioPage(history.state?.benchPage))openSheet(history.state.benchPage,null,true);
+});
 $("#homeRedo").onclick=()=>$("#re").click();
 $("#homeCatalog").onclick=()=>openSheet("templates");
 
@@ -1674,7 +1695,7 @@ document.addEventListener("pointerdown",e=>{const b=e.target.closest("button,.lb
  const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=document.createElement("span");s.className="rip";
  s.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";b.appendChild(s);setTimeout(()=>s.remove(),650)});
 document.addEventListener("keydown",e=>{const t=e.target;
- if(e.key=="Escape"&&sheet){closeSheet();return}
+ if(e.key==="Escape"&&sheet){backFromSheet();return}
  if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&t.type!="range")return;
  const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
  if(mod&&k=="z"){e.preventDefault();$(e.shiftKey?"#re":"#un").click();return}
@@ -1845,7 +1866,7 @@ function initializeTelegram(){
  document.documentElement.classList.add("in-tg");
  if(TGW.BackButton&&(!TGW.isVersionAtLeast||TGW.isVersionAtLeast("6.1"))){
   telegramBack=TGW.BackButton;
-  telegramBack.onClick(()=>{if(sheet)closeSheet()});
+  telegramBack.onClick(()=>{if(sheet)backFromSheet()});
   syncMobileNav();
  }
 }
